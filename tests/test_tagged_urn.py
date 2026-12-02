@@ -17,8 +17,8 @@ from tagged_urn import (
 )
 
 
-# TEST0001: Tagged urn creation
-def test_0001_tagged_urn_creation():
+# TEST0501: Tagged urn creation
+def test_0501_tagged_urn_creation():
     urn = TaggedUrn.from_string("cap:generate;ext=pdf;target=thumbnail;")
     assert urn.get_prefix() == "cap"
     assert urn.has_marker_tag("generate")
@@ -26,16 +26,16 @@ def test_0001_tagged_urn_creation():
     assert urn.get_tag("ext") == exact("pdf")
 
 
-# TEST0002: Custom prefix
-def test_0002_custom_prefix():
+# TEST0502: Custom prefix
+def test_0502_custom_prefix():
     urn = TaggedUrn.from_string("myapp:generate;ext=pdf")
     assert urn.get_prefix() == "myapp"
     assert urn.has_marker_tag("generate")
     assert str(urn) == "myapp:ext=pdf;generate"
 
 
-# TEST0003: Prefix case insensitive
-def test_0003_prefix_case_insensitive():
+# TEST0503: Prefix case insensitive
+def test_0503_prefix_case_insensitive():
     urn1 = TaggedUrn.from_string("CAP:test")
     urn2 = TaggedUrn.from_string("cap:test")
     urn3 = TaggedUrn.from_string("Cap:test")
@@ -47,8 +47,8 @@ def test_0003_prefix_case_insensitive():
     assert urn2 == urn3
 
 
-# TEST0004: Prefix mismatch error
-def test_0004_prefix_mismatch_error():
+# TEST0504: Prefix mismatch error
+def test_0504_prefix_mismatch_error():
     urn1 = TaggedUrn.from_string("cap:test")
     urn2 = TaggedUrn.from_string("myapp:test")
 
@@ -58,16 +58,16 @@ def test_0004_prefix_mismatch_error():
     assert exc_info.value.actual == "myapp"
 
 
-# TEST0005: Builder with prefix
-def test_0005_builder_with_prefix():
+# TEST0505: Builder with prefix
+def test_0505_builder_with_prefix():
     urn = TaggedUrnBuilder("custom").tag("key", "value").build()
 
     assert urn.get_prefix() == "custom"
     assert str(urn) == "custom:key=value"
 
 
-# TEST0006: Unquoted values lowercased
-def test_0006_unquoted_values_lowercased():
+# TEST0506: Unquoted values lowercased
+def test_0506_unquoted_values_lowercased():
     # Unquoted values are normalized to lowercase
     urn = TaggedUrn.from_string("cap:ext=pdf;generate;target=thumbnail;")
 
@@ -87,8 +87,8 @@ def test_0006_unquoted_values_lowercased():
     assert urn == urn2
 
 
-# TEST0007: Quoted values preserve case
-def test_0007_quoted_values_preserve_case():
+# TEST0507: Quoted values preserve case
+def test_0507_quoted_values_preserve_case():
     # Quoted values preserve their case
     urn = TaggedUrn.from_string(r'cap:key="Value With Spaces"')
     assert urn.get_tag("key") == exact("Value With Spaces")
@@ -105,8 +105,8 @@ def test_0007_quoted_values_preserve_case():
     assert unquoted != quoted  # NOT equal
 
 
-# TEST0008: Quoted value special chars
-def test_0008_quoted_value_special_chars():
+# TEST0508: Quoted value special chars
+def test_0508_quoted_value_special_chars():
     # Semicolons in quoted values
     urn = TaggedUrn.from_string(r'cap:key="value;with;semicolons"')
     assert urn.get_tag("key") == exact("value;with;semicolons")
@@ -120,8 +120,8 @@ def test_0008_quoted_value_special_chars():
     assert urn3.get_tag("key") == exact("hello world")
 
 
-# TEST0009: Quoted value escape sequences
-def test_0009_quoted_value_escape_sequences():
+# TEST0509: Quoted value escape sequences
+def test_0509_quoted_value_escape_sequences():
     # Escaped quotes
     urn = TaggedUrn.from_string(r'cap:key="value\"quoted\""')
     assert urn.get_tag("key") == exact(r'value"quoted"')
@@ -135,21 +135,21 @@ def test_0009_quoted_value_escape_sequences():
     assert urn3.get_tag("key") == exact(r'say "hello\world"')
 
 
-# TEST0010: Mixed quoted unquoted
-def test_0010_mixed_quoted_unquoted():
+# TEST0510: Mixed quoted unquoted
+def test_0510_mixed_quoted_unquoted():
     urn = TaggedUrn.from_string(r'cap:a="Quoted";b=simple')
     assert urn.get_tag("a") == exact("Quoted")
     assert urn.get_tag("b") == exact("simple")
 
 
-# TEST0011: Unterminated quote error
-def test_0011_unterminated_quote_error():
+# TEST0511: Unterminated quote error
+def test_0511_unterminated_quote_error():
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string(r'cap:key="unterminated')
 
 
-# TEST0012: Invalid escape sequence error
-def test_0012_invalid_escape_sequence_error():
+# TEST0512: Invalid escape sequence error
+def test_0512_invalid_escape_sequence_error():
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string(r'cap:key="bad\n"')
 
@@ -158,8 +158,8 @@ def test_0012_invalid_escape_sequence_error():
         TaggedUrn.from_string(r'cap:key="bad\x"')
 
 
-# TEST0013: Serialization smart quoting
-def test_0013_serialization_smart_quoting():
+# TEST0513: Serialization smart quoting
+def test_0513_serialization_smart_quoting():
     # Simple lowercase value - no quoting needed
     urn = TaggedUrnBuilder("cap").tag("key", "simple").build()
     assert str(urn) == "cap:key=simple"
@@ -185,8 +185,8 @@ def test_0013_serialization_smart_quoting():
     assert str(urn6) == r'cap:key="path\\file"'
 
 
-# TEST0014: Round trip simple
-def test_0014_round_trip_simple():
+# TEST0514: Round trip simple
+def test_0514_round_trip_simple():
     original = "cap:generate;ext=pdf"
     urn = TaggedUrn.from_string(original)
     serialized = str(urn)
@@ -194,8 +194,8 @@ def test_0014_round_trip_simple():
     assert urn == reparsed
 
 
-# TEST0015: Round trip quoted
-def test_0015_round_trip_quoted():
+# TEST0515: Round trip quoted
+def test_0515_round_trip_quoted():
     original = r'cap:key="Value With Spaces"'
     urn = TaggedUrn.from_string(original)
     serialized = str(urn)
@@ -204,8 +204,8 @@ def test_0015_round_trip_quoted():
     assert reparsed.get_tag("key") == exact("Value With Spaces")
 
 
-# TEST0016: Round trip escapes
-def test_0016_round_trip_escapes():
+# TEST0516: Round trip escapes
+def test_0516_round_trip_escapes():
     original = r'cap:key="value\"with\\escapes"'
     urn = TaggedUrn.from_string(original)
     assert urn.get_tag("key") == exact(r'value"with\escapes')
@@ -214,8 +214,8 @@ def test_0016_round_trip_escapes():
     assert urn == reparsed
 
 
-# TEST0017: Prefix required
-def test_0017_prefix_required():
+# TEST0517: Prefix required
+def test_0517_prefix_required():
     # Missing prefix should fail
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("generate;ext=pdf")
@@ -229,8 +229,8 @@ def test_0017_prefix_required():
     assert urn2.has_marker_tag("generate")
 
 
-# TEST0018: Trailing semicolon equivalence
-def test_0018_trailing_semicolon_equivalence():
+# TEST0518: Trailing semicolon equivalence
+def test_0518_trailing_semicolon_equivalence():
     # Both with and without trailing semicolon should be equivalent
     urn1 = TaggedUrn.from_string("cap:generate;ext=pdf")
     urn2 = TaggedUrn.from_string("cap:generate;ext=pdf;")
@@ -249,16 +249,16 @@ def test_0018_trailing_semicolon_equivalence():
     assert urn2.conforms_to(urn1)
 
 
-# TEST0019: Canonical string format
-def test_0019_canonical_string_format():
+# TEST0519: Canonical string format
+def test_0519_canonical_string_format():
     urn = TaggedUrn.from_string("cap:generate;target=thumbnail;ext=pdf")
     # Should be sorted alphabetically and have no trailing semicolon in canonical form
     # Alphabetical order: ext < op < target
     assert str(urn) == "cap:ext=pdf;generate;target=thumbnail"
 
 
-# TEST0020: Tag matching
-def test_0020_tag_matching():
+# TEST0520: Tag matching
+def test_0520_tag_matching():
     urn = TaggedUrn.from_string("cap:generate;ext=pdf;target=thumbnail;")
 
     # Exact match
@@ -278,8 +278,8 @@ def test_0020_tag_matching():
     assert not urn.conforms_to(request4)
 
 
-# TEST0021: Matching case sensitive values
-def test_0021_matching_case_sensitive_values():
+# TEST0521: Matching case sensitive values
+def test_0521_matching_case_sensitive_values():
     # Values with different case should NOT match
     urn1 = TaggedUrn.from_string(r'cap:key="Value"')
     urn2 = TaggedUrn.from_string(r'cap:key="value"')
@@ -291,8 +291,8 @@ def test_0021_matching_case_sensitive_values():
     assert urn1.conforms_to(urn3)
 
 
-# TEST0022: Missing tag handling
-def test_0022_missing_tag_handling():
+# TEST0522: Missing tag handling
+def test_0522_missing_tag_handling():
     # NEW SEMANTICS: Missing tag in instance means the tag doesn't exist.
     # Pattern constraints must be satisfied by instance.
 
@@ -318,8 +318,8 @@ def test_0022_missing_tag_handling():
     assert not urn.conforms_to(pattern4)  # Instance missing ext, pattern requires ext to be present
 
 
-# TEST0023: Specificity
-def test_0023_specificity():
+# TEST0523: Specificity
+def test_0523_specificity():
     # Six-form per-tag specificity ladder:
     #   ?x        : 0  (no constraint)
     #   x?=v      : 1  (absent OR not v)
@@ -353,8 +353,8 @@ def test_0023_specificity():
     assert urn2.is_more_specific_than(urn1)  # exact(4) > marker(2)
 
 
-# TEST0024: Builder
-def test_0024_builder():
+# TEST0524: Builder
+def test_0524_builder():
     urn = (TaggedUrnBuilder("cap")
            .marker("generate")
            .tag("target", "thumbnail")
@@ -366,8 +366,8 @@ def test_0024_builder():
     assert urn.get_tag("output") == exact("binary")
 
 
-# TEST0025: Builder preserves case
-def test_0025_builder_preserves_case():
+# TEST0525: Builder preserves case
+def test_0525_builder_preserves_case():
     urn = TaggedUrnBuilder("cap").tag("KEY", "ValueWithCase").build()
 
     # Key is lowercase
@@ -376,8 +376,8 @@ def test_0025_builder_preserves_case():
     assert str(urn) == r'cap:key="ValueWithCase"'
 
 
-# TEST0026: Compatibility
-def test_0026_compatibility():
+# TEST0526: Compatibility
+def test_0526_compatibility():
     # TEST526: Test directional accepts between general and specific URNs
     general = TaggedUrn.from_string("cap:generate")
     specific = TaggedUrn.from_string("cap:generate;ext=pdf")
@@ -399,8 +399,8 @@ def test_0026_compatibility():
     assert not urn_format.accepts(general)
 
 
-# TEST0027: Best match
-def test_0027_best_match():
+# TEST0527: Best match
+def test_0527_best_match():
     urns = [
         TaggedUrn.from_string("cap:op"),
         TaggedUrn.from_string("cap:generate"),
@@ -415,8 +415,8 @@ def test_0027_best_match():
     assert str(best) == "cap:ext=pdf;generate"
 
 
-# TEST0028: Merge and subset
-def test_0028_merge_and_subset():
+# TEST0528: Merge and subset
+def test_0528_merge_and_subset():
     urn1 = TaggedUrn.from_string("cap:generate")
     urn2 = TaggedUrn.from_string("cap:ext=pdf;output=binary")
 
@@ -428,8 +428,8 @@ def test_0028_merge_and_subset():
     assert str(subset) == "cap:ext=pdf"
 
 
-# TEST0029: Merge prefix mismatch
-def test_0029_merge_prefix_mismatch():
+# TEST0529: Merge prefix mismatch
+def test_0529_merge_prefix_mismatch():
     urn1 = TaggedUrn.from_string("cap:generate")
     urn2 = TaggedUrn.from_string("myapp:ext=pdf")
 
@@ -437,8 +437,8 @@ def test_0029_merge_prefix_mismatch():
         urn1.merge(urn2)
 
 
-# TEST0030: Wildcard tag
-def test_0030_wildcard_tag():
+# TEST0530: Wildcard tag
+def test_0530_wildcard_tag():
     urn = TaggedUrn.from_string("cap:ext=pdf")
     wildcarded = urn.with_wildcard_tag("ext")
 
@@ -451,8 +451,8 @@ def test_0030_wildcard_tag():
     assert wildcarded.conforms_to(TaggedUrn.from_string("cap:ext"))
 
 
-# TEST0031: Empty tagged urn
-def test_0031_empty_tagged_urn():
+# TEST0531: Empty tagged urn
+def test_0531_empty_tagged_urn():
     # Empty tagged URN is valid
     empty_urn = TaggedUrn.from_string("cap:")
     assert len(empty_urn.tags) == 0
@@ -480,16 +480,16 @@ def test_0031_empty_tagged_urn():
     assert len(empty_urn2.tags) == 0
 
 
-# TEST0032: Empty with custom prefix
-def test_0032_empty_with_custom_prefix():
+# TEST0532: Empty with custom prefix
+def test_0532_empty_with_custom_prefix():
     empty_urn = TaggedUrn.from_string("myapp:")
     assert empty_urn.get_prefix() == "myapp"
     assert len(empty_urn.tags) == 0
     assert str(empty_urn) == "myapp:"
 
 
-# TEST0033: Extended character support
-def test_0033_extended_character_support():
+# TEST0533: Extended character support
+def test_0533_extended_character_support():
     # Test forward slashes and colons in tag components
     urn = TaggedUrn.from_string("cap:url=https://example_org/api;path=/some/file")
     assert urn.get_tag("url") == exact("https://example_org/api")
@@ -504,8 +504,8 @@ def test_0033_extended_character_support():
         TaggedUrn.from_string("cap:url=https://example.org/a?b=c")
 
 
-# TEST0034: Wildcard restrictions
-def test_0034_wildcard_restrictions():
+# TEST0534: Wildcard restrictions
+def test_0534_wildcard_restrictions():
     # Wildcard should be rejected in keys
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("cap:*=value")
@@ -515,14 +515,14 @@ def test_0034_wildcard_restrictions():
     assert urn.get_tag("key") == present()
 
 
-# TEST0035: Duplicate key rejection
-def test_0035_duplicate_key_rejection():
+# TEST0535: Duplicate key rejection
+def test_0535_duplicate_key_rejection():
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("cap:key=value1;key=value2")
 
 
-# TEST0036: Numeric key restriction
-def test_0036_numeric_key_restriction():
+# TEST0536: Numeric key restriction
+def test_0536_numeric_key_restriction():
     # A key begins with a letter, so neither a numeric key nor one that starts
     # with a digit is an identifier
     with pytest.raises(InvalidCharacterError):
@@ -537,16 +537,16 @@ def test_0036_numeric_key_restriction():
     assert TaggedUrn.from_string("cap:key=123")
 
 
-# TEST0037: Empty value error
-def test_0037_empty_value_error():
+# TEST0537: Empty value error
+def test_0537_empty_value_error():
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("cap:key=")
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("cap:key=;other=value")
 
 
-# TEST0038: Has tag case sensitive
-def test_0038_has_tag_case_sensitive():
+# TEST0538: Has tag case sensitive
+def test_0538_has_tag_case_sensitive():
     urn = TaggedUrn.from_string(r'cap:key="Value"')
 
     # Exact case match works
@@ -561,28 +561,28 @@ def test_0038_has_tag_case_sensitive():
     assert urn.has_tag("Key", "Value")
 
 
-# TEST0039: With tag preserves value
-def test_0039_with_tag_preserves_value():
+# TEST0539: With tag preserves value
+def test_0539_with_tag_preserves_value():
     urn = TaggedUrn.empty("cap").with_tag("key", exact("ValueWithCase"))
     assert urn.get_tag("key") == exact("ValueWithCase")
 
 
-# TEST0040: With tag rejects empty value
-def test_0040_with_tag_rejects_empty_value():
+# TEST0540: With tag rejects empty value
+def test_0540_with_tag_rejects_empty_value():
     with pytest.raises(TaggedUrnError) as exc_info:
         TaggedUrn.empty("cap").with_tag("key", exact(""))
     assert "empty value" in str(exc_info.value).lower()
 
 
-# TEST0041: Builder rejects empty value
-def test_0041_builder_rejects_empty_value():
+# TEST0541: Builder rejects empty value
+def test_0541_builder_rejects_empty_value():
     with pytest.raises(TaggedUrnError) as exc_info:
         TaggedUrnBuilder("cap").tag("key", "")
     assert "empty value" in str(exc_info.value).lower()
 
 
-# TEST0042: Semantic equivalence
-def test_0042_semantic_equivalence():
+# TEST0542: Semantic equivalence
+def test_0542_semantic_equivalence():
     # Unquoted and quoted simple lowercase values are equivalent
     unquoted = TaggedUrn.from_string("cap:key=simple")
     quoted = TaggedUrn.from_string(r'cap:key="simple"')
@@ -599,7 +599,7 @@ def test_0042_semantic_equivalence():
 # All implementations (Rust, Go, JS, ObjC) must pass these identically
 # ============================================================================
 
-def test_0043_matching_semantics_test1_exact_match():
+def test_0543_matching_semantics_test1_exact_match():
     # Test 1: Exact match
     # URN:     cap:generate;ext=pdf
     # Request: cap:generate;ext=pdf
@@ -609,8 +609,8 @@ def test_0043_matching_semantics_test1_exact_match():
     assert urn.conforms_to(request), "Test 1: Exact match should succeed"
 
 
-# TEST0044: Matching semantics test2 instance missing tag
-def test_0044_matching_semantics_test2_instance_missing_tag():
+# TEST0544: Matching semantics test2 instance missing tag
+def test_0544_matching_semantics_test2_instance_missing_tag():
     # Test 2: Instance missing tag
     # Instance: cap:generate;in=media:;out=media:
     # Pattern:  cap:generate;ext=pdf
@@ -627,8 +627,8 @@ def test_0044_matching_semantics_test2_instance_missing_tag():
     assert instance.conforms_to(pattern_optional), "Pattern with ext=? should match instance without ext"
 
 
-# TEST0045: Matching semantics test3 urn has extra tag
-def test_0045_matching_semantics_test3_urn_has_extra_tag():
+# TEST0545: Matching semantics test3 urn has extra tag
+def test_0545_matching_semantics_test3_urn_has_extra_tag():
     # Test 3: URN has extra tag
     # URN:     cap:generate;ext=pdf;version=2
     # Request: cap:generate;ext=pdf
@@ -638,8 +638,8 @@ def test_0045_matching_semantics_test3_urn_has_extra_tag():
     assert urn.conforms_to(request), "Test 3: URN with extra tag should match"
 
 
-# TEST0046: Matching semantics test4 request has wildcard
-def test_0046_matching_semantics_test4_request_has_wildcard():
+# TEST0546: Matching semantics test4 request has wildcard
+def test_0546_matching_semantics_test4_request_has_wildcard():
     # Test 4: Request has wildcard
     # URN:     cap:generate;ext=pdf
     # Request: cap:generate;ext=*
@@ -649,8 +649,8 @@ def test_0046_matching_semantics_test4_request_has_wildcard():
     assert urn.conforms_to(request), "Test 4: Request wildcard should match"
 
 
-# TEST0047: Matching semantics test5 urn has wildcard
-def test_0047_matching_semantics_test5_urn_has_wildcard():
+# TEST0547: Matching semantics test5 urn has wildcard
+def test_0547_matching_semantics_test5_urn_has_wildcard():
     # An instance's wildcard promises presence, not the value asked for:
     # "some ext" does not satisfy ext=pdf, and a pdf satisfies "some ext".
     urn = TaggedUrn.from_string("cap:generate;ext=*")
@@ -659,8 +659,8 @@ def test_0047_matching_semantics_test5_urn_has_wildcard():
     assert request.conforms_to(urn), "ext=pdf satisfies some ext"
 
 
-# TEST0048: Matching semantics test6 value mismatch
-def test_0048_matching_semantics_test6_value_mismatch():
+# TEST0548: Matching semantics test6 value mismatch
+def test_0548_matching_semantics_test6_value_mismatch():
     # Test 6: Value mismatch
     # URN:     cap:generate;ext=pdf
     # Request: cap:generate;ext=docx
@@ -670,8 +670,8 @@ def test_0048_matching_semantics_test6_value_mismatch():
     assert not urn.conforms_to(request), "Test 6: Value mismatch should not match"
 
 
-# TEST0049: Matching semantics test7 pattern has extra tag
-def test_0049_matching_semantics_test7_pattern_has_extra_tag():
+# TEST0549: Matching semantics test7 pattern has extra tag
+def test_0549_matching_semantics_test7_pattern_has_extra_tag():
     # Test 7: Pattern has extra tag that instance doesn't have
     # Instance: cap:generate-thumbnail;out="media:binary"
     # Pattern:  cap:generate-thumbnail;out="media:binary";ext=wav
@@ -687,8 +687,8 @@ def test_0049_matching_semantics_test7_pattern_has_extra_tag():
     assert instance.conforms_to(pattern_no_ext)
 
 
-# TEST0050: Matching semantics test8 empty pattern matches anything
-def test_0050_matching_semantics_test8_empty_pattern_matches_anything():
+# TEST0550: Matching semantics test8 empty pattern matches anything
+def test_0550_matching_semantics_test8_empty_pattern_matches_anything():
     # Test 8: Empty PATTERN matches any INSTANCE
     # Instance: cap:generate;ext=pdf
     # Pattern:  cap:
@@ -706,8 +706,8 @@ def test_0050_matching_semantics_test8_empty_pattern_matches_anything():
     assert not empty_instance.conforms_to(pattern), "Empty instance should NOT match pattern with requirements"
 
 
-# TEST0051: Matching semantics test9 cross dimension constraints
-def test_0051_matching_semantics_test9_cross_dimension_constraints():
+# TEST0551: Matching semantics test9 cross dimension constraints
+def test_0551_matching_semantics_test9_cross_dimension_constraints():
     # Test 9: Cross-dimension constraints
     # Instance: cap:generate;in=media:;out=media:
     # Pattern:  cap:ext=pdf
@@ -724,8 +724,8 @@ def test_0051_matching_semantics_test9_cross_dimension_constraints():
     assert instance2.conforms_to(pattern2), "Instance with ext=pdf should match pattern requiring ext=pdf"
 
 
-# TEST0052: Matching different prefixes error
-def test_0052_matching_different_prefixes_error():
+# TEST0552: Matching different prefixes error
+def test_0552_matching_different_prefixes_error():
     # URNs with different prefixes should cause an error, not just return false
     urn1 = TaggedUrn.from_string("cap:test")
     urn2 = TaggedUrn.from_string("other:test")
@@ -745,7 +745,7 @@ def test_0052_matching_different_prefixes_error():
 # Value-less tags are equivalent to wildcard tags (key=*)
 # ============================================================================
 
-def test_0053_valueless_tag_parsing_single():
+def test_0553_valueless_tag_parsing_single():
     # Single value-less tag
     urn = TaggedUrn.from_string("cap:optimize")
     assert urn.get_tag("optimize") == present()
@@ -753,8 +753,8 @@ def test_0053_valueless_tag_parsing_single():
     assert str(urn) == "cap:optimize"
 
 
-# TEST0054: Valueless tag parsing multiple
-def test_0054_valueless_tag_parsing_multiple():
+# TEST0554: Valueless tag parsing multiple
+def test_0554_valueless_tag_parsing_multiple():
     # Multiple value-less tags
     urn = TaggedUrn.from_string("cap:fast;optimize;secure")
     assert urn.get_tag("fast") == present()
@@ -764,8 +764,8 @@ def test_0054_valueless_tag_parsing_multiple():
     assert str(urn) == "cap:fast;optimize;secure"
 
 
-# TEST0055: Valueless tag mixed with valued
-def test_0055_valueless_tag_mixed_with_valued():
+# TEST0555: Valueless tag mixed with valued
+def test_0555_valueless_tag_mixed_with_valued():
     # Mix of value-less and valued tags
     urn = TaggedUrn.from_string("cap:generate;optimize;ext=pdf;secure")
     assert urn.has_marker_tag("generate")
@@ -776,8 +776,8 @@ def test_0055_valueless_tag_mixed_with_valued():
     assert str(urn) == "cap:ext=pdf;generate;optimize;secure"
 
 
-# TEST0056: Valueless tag at end
-def test_0056_valueless_tag_at_end():
+# TEST0556: Valueless tag at end
+def test_0556_valueless_tag_at_end():
     # Value-less tag at the end (no trailing semicolon)
     urn = TaggedUrn.from_string("cap:generate;optimize")
     assert urn.has_marker_tag("generate")
@@ -785,8 +785,8 @@ def test_0056_valueless_tag_at_end():
     assert str(urn) == "cap:generate;optimize"
 
 
-# TEST0057: Valueless tag equivalence to wildcard
-def test_0057_valueless_tag_equivalence_to_wildcard():
+# TEST0557: Valueless tag equivalence to wildcard
+def test_0557_valueless_tag_equivalence_to_wildcard():
     # Value-less tag is equivalent to explicit wildcard
     valueless = TaggedUrn.from_string("cap:ext")
     wildcard = TaggedUrn.from_string("cap:ext=*")
@@ -796,8 +796,8 @@ def test_0057_valueless_tag_equivalence_to_wildcard():
     assert str(wildcard) == "cap:ext"
 
 
-# TEST0058: Valueless tag matching
-def test_0058_valueless_tag_matching():
+# TEST0558: Valueless tag matching
+def test_0558_valueless_tag_matching():
     # A valueless tag promises presence, not a value. Reading `ext` as
     # "whatever the pattern wants" made `ext` and `ext=pdf` equivalent and
     # refinement non-transitive; refinement is inclusion of what each form
@@ -818,8 +818,8 @@ def test_0058_valueless_tag_matching():
     assert not urn.is_equivalent(request_pdf), "ext and ext=pdf are different tag sets"
 
 
-# TEST0059: Valueless tag in pattern
-def test_0059_valueless_tag_in_pattern():
+# TEST0559: Valueless tag in pattern
+def test_0559_valueless_tag_in_pattern():
     # Pattern with value-less tag (K=*) requires instance to have the tag
     pattern = TaggedUrn.from_string("cap:generate;ext")
 
@@ -837,8 +837,8 @@ def test_0059_valueless_tag_in_pattern():
     assert instance_missing.conforms_to(pattern_optional)
 
 
-# TEST0060: Valueless tag specificity
-def test_0060_valueless_tag_specificity():
+# TEST0560: Valueless tag specificity
+def test_0560_valueless_tag_specificity():
     # Six-form ladder: ?x=0, x?=v=1, x=*=2, x!=v=3, x=v=4, !x=5.
     urn1 = TaggedUrn.from_string("cap:generate")          # 1 marker
     urn2 = TaggedUrn.from_string("cap:generate;optimize") # 2 markers
@@ -849,8 +849,8 @@ def test_0060_valueless_tag_specificity():
     assert urn3.specificity() == 6  # 1 marker + 1 exact = 2 + 4 = 6
 
 
-# TEST0061: Valueless tag roundtrip
-def test_0061_valueless_tag_roundtrip():
+# TEST0561: Valueless tag roundtrip
+def test_0561_valueless_tag_roundtrip():
     # Round-trip parsing and serialization
     original = "cap:ext=pdf;generate;optimize;secure"
     urn = TaggedUrn.from_string(original)
@@ -860,8 +860,8 @@ def test_0061_valueless_tag_roundtrip():
     assert serialized == original
 
 
-# TEST0062: Valueless tag case normalization
-def test_0062_valueless_tag_case_normalization():
+# TEST0562: Valueless tag case normalization
+def test_0562_valueless_tag_case_normalization():
     # Value-less tags are normalized to lowercase like other keys
     urn = TaggedUrn.from_string("cap:OPTIMIZE;Fast;SECURE")
     assert urn.get_tag("optimize") == present()
@@ -870,8 +870,8 @@ def test_0062_valueless_tag_case_normalization():
     assert str(urn) == "cap:fast;optimize;secure"
 
 
-# TEST0063: Empty value still error
-def test_0063_empty_value_still_error():
+# TEST0563: Empty value still error
+def test_0563_empty_value_still_error():
     # Empty value with = is still an error (different from value-less)
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string("cap:key=")
@@ -879,8 +879,8 @@ def test_0063_empty_value_still_error():
         TaggedUrn.from_string("cap:key=;other=value")
 
 
-# TEST0064: Valueless tag compatibility
-def test_0064_valueless_tag_compatibility():
+# TEST0564: Valueless tag compatibility
+def test_0564_valueless_tag_compatibility():
     # TEST564: Value-less tags (wildcard) accept any specific value
     urn_wildcard = TaggedUrn.from_string("cap:generate;ext")  # ext=*
     urn_pdf = TaggedUrn.from_string("cap:generate;ext=pdf")
@@ -897,8 +897,8 @@ def test_0064_valueless_tag_compatibility():
     assert not urn_docx.accepts(urn_pdf)
 
 
-# TEST0065: Valueless numeric key still rejected
-def test_0065_valueless_numeric_key_still_rejected():
+# TEST0565: Valueless numeric key still rejected
+def test_0565_valueless_numeric_key_still_rejected():
     # A value-less tag's key is an identifier too, so it begins with a letter
     with pytest.raises(InvalidCharacterError):
         TaggedUrn.from_string("cap:123")
@@ -906,8 +906,8 @@ def test_0065_valueless_numeric_key_still_rejected():
         TaggedUrn.from_string("cap:generate;456")
 
 
-# TEST0066: Whitespace in input rejected
-def test_0066_whitespace_in_input_rejected():
+# TEST0566: Whitespace in input rejected
+def test_0566_whitespace_in_input_rejected():
     # Leading whitespace fails hard
     with pytest.raises(TaggedUrnError):
         TaggedUrn.from_string(" cap:test")
@@ -934,7 +934,7 @@ def test_0066_whitespace_in_input_rejected():
 # NEW SEMANTICS TESTS: ? (unspecified) and ! (must-not-have)
 # ============================================================================
 
-def test_0067_unspecified_question_mark_parsing():
+def test_0567_unspecified_question_mark_parsing():
     # All three input aliases (?x, x?, x=?) parse to the constraint
     # unconstrained and serialize as the canonical prefix form `?x`.
     urn = TaggedUrn.from_string("cap:ext=?")
@@ -942,8 +942,8 @@ def test_0067_unspecified_question_mark_parsing():
     assert str(urn) == "cap:?ext"
 
 
-# TEST0068: Must not have exclamation parsing
-def test_0068_must_not_have_exclamation_parsing():
+# TEST0568: Must not have exclamation parsing
+def test_0568_must_not_have_exclamation_parsing():
     # All three input aliases (!x, x!, x=!) parse to the constraint
     # absent and serialize as the canonical prefix form `!x`.
     urn = TaggedUrn.from_string("cap:ext=!")
@@ -951,8 +951,8 @@ def test_0068_must_not_have_exclamation_parsing():
     assert str(urn) == "cap:!ext"
 
 
-# TEST0069: Question mark pattern matches anything
-def test_0069_question_mark_pattern_matches_anything():
+# TEST0569: Question mark pattern matches anything
+def test_0569_question_mark_pattern_matches_anything():
     # Pattern with K=? matches any instance (with or without K)
     pattern = TaggedUrn.from_string("cap:ext=?")
 
@@ -969,8 +969,8 @@ def test_0069_question_mark_pattern_matches_anything():
     assert instance_must_not.conforms_to(pattern), "ext=! should match ext=?"
 
 
-# TEST0070: Question mark in instance
-def test_0070_question_mark_in_instance():
+# TEST0570: Question mark in instance
+def test_0570_question_mark_in_instance():
     # An instance with K=? promises nothing about K, so it satisfies exactly
     # the patterns that ask for nothing. Satisfying every pattern made
     # refinement non-transitive: missing ⪯ ?k ⪯ k=v, yet missing ⋠ k=v.
@@ -989,8 +989,8 @@ def test_0070_question_mark_in_instance():
     assert instance.conforms_to(pattern_missing), "ext=? should match (no ext)"
 
 
-# TEST0071: Must not have pattern requires absent
-def test_0071_must_not_have_pattern_requires_absent():
+# TEST0571: Must not have pattern requires absent
+def test_0571_must_not_have_pattern_requires_absent():
     # Pattern with K=! requires the instance to SAY K is absent: a key an
     # instance does not mention is not a promise that it is absent.
     pattern = TaggedUrn.from_string("cap:ext=!")
@@ -1006,8 +1006,8 @@ def test_0071_must_not_have_pattern_requires_absent():
     assert instance_must_not.conforms_to(pattern), "ext=! should match ext=!"
 
 
-# TEST0072: Must not have in instance
-def test_0072_must_not_have_in_instance():
+# TEST0572: Must not have in instance
+def test_0572_must_not_have_in_instance():
     # Instance with K=! conflicts with patterns requiring K
     instance = TaggedUrn.from_string("cap:ext=!")
 
@@ -1024,8 +1024,8 @@ def test_0072_must_not_have_in_instance():
     assert instance.conforms_to(pattern_missing), "ext=! should match (no ext)"
 
 
-# TEST0073: Full cross product matching
-def test_0073_full_cross_product_matching():
+# TEST0573: Full cross product matching
+def test_0573_full_cross_product_matching():
     # Comprehensive test of all instance/pattern combinations
     # Based on the truth table in the plan
 
@@ -1072,8 +1072,8 @@ def test_0073_full_cross_product_matching():
     check("cap:k=v", "cap:k=w", False, "K=v/K=w")
 
 
-# TEST0074: Mixed special values
-def test_0074_mixed_special_values():
+# TEST0574: Mixed special values
+def test_0574_mixed_special_values():
     # Test URNs with multiple special values
     pattern = TaggedUrn.from_string("cap:required;optional=?;forbidden=!;exact=pdf")
 
@@ -1097,8 +1097,8 @@ def test_0074_mixed_special_values():
     assert not wrong_exact.conforms_to(pattern)
 
 
-# TEST0075: Serialization round trip special values
-def test_0075_serialization_round_trip_special_values():
+# TEST0575: Serialization round trip special values
+def test_0575_serialization_round_trip_special_values():
     # All special values round-trip correctly
     originals = [
         "cap:ext=?",
@@ -1114,8 +1114,8 @@ def test_0075_serialization_round_trip_special_values():
         assert urn == reparsed, f"Round-trip failed for: {original}"
 
 
-# TEST0076: Compatibility with special values
-def test_0076_compatibility_with_special_values():
+# TEST0576: Compatibility with special values
+def test_0576_compatibility_with_special_values():
     # TEST576: Test bidirectional accepts with special values
     must_not = TaggedUrn.from_string("cap:ext=!")
     must_have = TaggedUrn.from_string("cap:ext=*")
@@ -1162,8 +1162,8 @@ def test_0076_compatibility_with_special_values():
     assert unspecified.accepts(missing)
 
 
-# TEST0077: Specificity with special values
-def test_0077_specificity_with_special_values():
+# TEST0577: Specificity with special values
+def test_0577_specificity_with_special_values():
     # Six-form ladder: ?x=0, x?=v=1, x=*=2, x!=v=3, x=v=4, !x=5.
     exact = TaggedUrn.from_string("cap:a=x;b=y;c=z")          # 3 * 4 = 12
     must_have = TaggedUrn.from_string("cap:a;b;c")            # 3 * 2 = 6
@@ -1621,6 +1621,29 @@ def test_6755_unquoted_value_takes_any_non_separator():
 
     for u in (urn, symbols):
         assert TaggedUrn.from_string(str(u)) == u
+
+
+# TEST7427: An unquoted value is lowered by Unicode case mapping, every letter with a lowercase form, and a value lowering would change prints quoted
+def test_7427_unquoted_value_lowered_by_unicode():
+    p = TaggedUrn.from_string
+    assert p("t:k=ÉTÉ").get_tag("k") == exact("été")
+    # Final_Sigma: a capital sigma ending a word lowers to `ς`.
+    assert p("t:k=ΣΑΣ").get_tag("k") == exact("σας")
+    assert p("t:k=İ").get_tag("k") == exact("i̇")
+
+    quoted = p('t:k="ÉTÉ"')
+    assert quoted.get_tag("k") == exact("ÉTÉ")
+    assert str(quoted) == 't:k="ÉTÉ"'
+
+    assert p("t:k=été") == p('t:k="été"')
+
+    # A titlecase letter is changed by lowering, so it is quoted.
+    titlecase = p('t:k="ǅ"')
+    assert titlecase.get_tag("k") == exact("ǅ")
+    assert str(titlecase) == 't:k="ǅ"'
+
+    for u in (p("t:k=ÉTÉ"), p("t:k=ΣΑΣ"), p("t:k=İ"), quoted, titlecase):
+        assert p(str(u)) == u
 
 
 # TEST6756: A quoted value is the literal value: a quoted *, ? or ! is never a sigil, and a quoted ?=v is never a qualifier

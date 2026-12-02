@@ -270,18 +270,22 @@ def _is_valid_unquoted_value_char(c: str) -> bool:
     return c not in ';=|"\\' and not c.isspace()
 
 
-def _ascii_lower(c: str) -> str:
-    """An ASCII letter lowered, any other character as it is: unquoted values are
-    lowered so."""
-    return c.lower() if 'A' <= c <= 'Z' else c
+def _lowered_if_unquoted(member: Tuple[str, bool]) -> Tuple[str, bool]:
+    """A value as it ends: an unquoted one lowered whole by Unicode's full
+    lowercase mapping (``str.lower``, Final_Sigma included), so every letter
+    with a lowercase form is lowered; a quoted one as written."""
+    value, quoted = member
+    return (value, True) if quoted else (value.lower(), False)
 
 
 def _needs_quoting(value: str) -> bool:
     """Whether a value must be quoted to read back as itself: it holds a
-    character a bare value cannot, an uppercase letter (a bare value is
-    lowered), or begins with ``*``, ``?`` or ``!`` (which a bare value reads as
-    a sigil or a qualifier)."""
-    return any(not _is_valid_unquoted_value_char(c) or c.isupper() for c in value) \
+    character a bare value cannot, lowering would change it (a bare value is
+    lowered by Unicode case mapping, titlecase letters such as ``ǅ``
+    included), or it begins with ``*``, ``?`` or ``!`` (which a bare value
+    reads as a sigil or a qualifier)."""
+    return any(not _is_valid_unquoted_value_char(c) for c in value) \
+        or value.lower() != value \
         or value.startswith(('*', '?', '!'))
 
 
@@ -338,10 +342,11 @@ def _finish_value(qualifier: Optional[str], key: str, members: List[Tuple[str, b
     :func:`_canonicalize_value` reads it, or a set of values (``members`` read
     before the last ``|``, then ``last``, each with whether it was quoted) as
     :func:`_canonicalize_set` does."""
+    last = _lowered_if_unquoted(last)
     if not members:
         value, quoted = last
         return _canonicalize_value(qualifier, quoted, key, value)
-    return _canonicalize_set(qualifier, key, members + [last])
+    return _canonicalize_set(qualifier, key, [_lowered_if_unquoted(m) for m in members] + [last])
 
 
 def _canonicalize_set(qualifier: Optional[str], key: str, members: List[Tuple[str, bool]]) -> Constraint:
@@ -628,7 +633,7 @@ class TaggedUrn:
                 elif c == ';':
                     raise EmptyTagComponentError(f"empty value for key '{current_key}'")
                 elif _is_valid_unquoted_value_char(c):
-                    current_value += _ascii_lower(c)
+                    current_value += c
                     state = ParseState.IN_UNQUOTED_VALUE
                 else:
                     raise InvalidCharacterError(f"invalid character '{c}' in value at position {pos}")
@@ -646,7 +651,7 @@ class TaggedUrn:
                     current_value = ""
                     state = ParseState.EXPECTING_VALUE_MEMBER
                 elif _is_valid_unquoted_value_char(c):
-                    current_value += _ascii_lower(c)
+                    current_value += c
                 else:
                     raise InvalidCharacterError(f"invalid character '{c}' in unquoted value at position {pos}")
 
